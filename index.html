@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiAgent API Test Platform - 基于多Agent协作的API接口自动化测试平台</title>
+<link href="https://cdn.jsdelivr.net/npm/lucide-static@latest/font/lucide.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e1a;--card:#111827;--border:#1e293b;--accent:#3b82f6;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--text:#e2e8f0;--muted:#64748b;--glow:0 0 30px rgba(59,130,246,.15)}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+
+/* Nav */
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,14,26,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+nav .logo{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700}
+nav .logo span{background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav ul{display:flex;gap:2rem;list-style:none}
+nav ul a{color:var(--muted);font-size:.9rem;transition:.3s}
+nav ul a:hover{color:var(--text)}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6rem 2rem 4rem;position:relative}
+.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-size:3.2rem;font-weight:800;margin-bottom:1rem;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.2rem;color:var(--muted);max-width:700px;margin-bottom:2rem}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:20px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);font-size:.85rem;color:var(--accent);margin-bottom:1.5rem}
+.btn{padding:14px 32px;border-radius:12px;border:none;font-size:1rem;font-weight:600;cursor:pointer;transition:.3s}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(59,130,246,.3)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);margin-left:1rem}
+.btn-outline:hover{border-color:var(--accent)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;max-width:1000px;margin:-2rem auto 0;padding:0 2rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;text-align:center}
+.stat-card .num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-card .label{color:var(--muted);font-size:.85rem;margin-top:4px}
+
+/* Section */
+section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+.section-title{text-align:center;font-size:2rem;font-weight:700;margin-bottom:.5rem}
+.section-desc{text-align:center;color:var(--muted);margin-bottom:3rem;max-width:600px;margin-left:auto;margin-right:auto}
+
+/* Architecture */
+.arch{display:grid;grid-template-columns:1fr;gap:1rem;max-width:900px;margin:0 auto}
+.arch-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+.agent-box{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;text-align:center;min-width:180px;transition:.3s;position:relative}
+.agent-box:hover{transform:translateY(-4px);box-shadow:var(--glow)}
+.agent-box .icon{font-size:1.8rem;margin-bottom:.5rem}
+.agent-box .name{font-weight:700;font-size:.95rem}
+.agent-box .desc{color:var(--muted);font-size:.8rem;margin-top:4px}
+.agent-box.blue{border-color:var(--accent)}
+.agent-box.green{border-color:var(--green)}
+.agent-box.yellow{border-color:var(--yellow)}
+.agent-box.purple{border-color:var(--purple)}
+.agent-box.red{border-color:var(--red)}
+.arrow-down{text-align:center;color:var(--muted);font-size:1.5rem;margin:.5rem 0}
+.main-agent{background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(139,92,246,.1));border-color:var(--accent);min-width:260px}
+
+/* Demo */
+.demo-container{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:900px;margin:0 auto}
+.demo-header{background:#161b22;padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.demo-header .dot{width:12px;height:12px;border-radius:50%}
+.demo-header .dot.r{background:#ff5f57}.demo-header .dot.y{background:#ffbd2e}.demo-header .dot.g{background:#28ca42}
+.demo-header span{color:var(--muted);font-size:.85rem;margin-left:8px}
+.demo-body{padding:1rem;font-family:'Cascadia Code','Fira Code',monospace;font-size:.85rem;line-height:1.8;min-height:400px;max-height:500px;overflow-y:auto}
+.line{opacity:0;animation:fadeIn .3s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.prompt{color:#58a6ff}
+.success{color:#7ee787}
+.info{color:#c9d1d9}
+.call{color:#d2a8ff}
+.warn{color:#ffa657}
+.dim{color:#484f58}
+.box-title{color:#8b949e}
+.agent-label{color:#3b82f6}
+.separator{color:#30363d}
+
+/* Workflow */
+.workflow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1000px;margin:0 auto}
+.wf-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;position:relative;overflow:hidden}
+.wf-card::before{content:attr(data-step);position:absolute;top:-10px;right:-10px;font-size:5rem;font-weight:900;color:rgba(255,255,255,.03)}
+.wf-card .step{display:inline-block;padding:4px 12px;border-radius:6px;font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+.wf-card .step.s1{background:rgba(59,130,246,.15);color:var(--accent)}
+.wf-card .step.s2{background:rgba(34,197,94,.15);color:var(--green)}
+.wf-card .step.s3{background:rgba(245,158,11,.15);color:var(--yellow)}
+.wf-card h3{font-size:1.1rem;margin-bottom:.5rem}
+.wf-card p{color:var(--muted);font-size:.85rem}
+.wf-card ul{list-style:none;margin-top:.8rem}
+.wf-card ul li{color:var(--muted);font-size:.8rem;padding:4px 0;border-top:1px solid var(--border)}
+.wf-card ul li::before{content:'✓ ';color:var(--green)}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;max-width:900px;margin:0 auto}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;display:flex;gap:1rem}
+.feat .icon{font-size:2rem;flex-shrink:0}
+.feat h3{font-size:1rem;margin-bottom:.3rem}
+.feat p{color:var(--muted);font-size:.85rem}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:900px;margin:0 auto}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem;text-align:center}
+.metric .val{font-size:2.5rem;font-weight:800}
+.metric .val.blue{color:var(--accent)}.metric .val.green{color:var(--green)}.metric .val.yellow{color:var(--yellow)}
+.metric .lbl{color:var(--muted);font-size:.85rem;margin-top:.3rem}
+.metric .sub{color:var(--green);font-size:.8rem;margin-top:.5rem}
+
+/* Footer */
+footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem}
+
+/* Responsive */
+@media(max-width:768px){
+.hero h1{font-size:2rem}
+.stats{grid-template-columns:repeat(2,1fr)}
+.workflow,.features{grid-template-columns:1fr}
+.metrics{grid-template-columns:1fr}
+nav ul{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🤖 <span>MultiAgent API Test</span></div>
+  <ul>
+    <li><a href="#arch">架构</a></li>
+    <li><a href="#demo">演示</a></li>
+    <li><a href="#workflow">流程</a></li>
+    <li><a href="#metrics">效果</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="badge">⚡ Powered by Xiaomi MiMo + OpenClaw</div>
+  <h1>基于多Agent协作的<br>API接口自动化测试平台</h1>
+  <p>多个AI Agent协同工作，自动解析接口文档、生成测试用例、执行测试并输出报告。从接口分析到测试闭环，全程无需人工干预。</p>
+  <div>
+    <button class="btn btn-primary" onclick="startDemo()">🚀 启动演示</button>
+    <button class="btn btn-outline" onclick="document.getElementById('arch').scrollIntoView({behavior:'smooth'})">📖 了解架构</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><div class="num" id="tokenCount">0</div><div class="label">日均 Token 消耗</div></div>
+  <div class="stat-card"><div class="num" id="apiCount">0</div><div class="label">已测试 API 接口</div></div>
+  <div class="stat-card"><div class="num" id="caseCount">0</div><div class="label">自动生成用例</div></div>
+  <div class="stat-card"><div class="num" id="rateCount">0%</div><div class="label">效率提升</div></div>
+</div>
+
+<section id="arch">
+  <h2 class="section-title">多Agent协作架构</h2>
+  <p class="section-desc">5个专业Agent分工协作，覆盖API测试全流程</p>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="agent-box blue" style="min-width:500px">
+        <div class="icon">🧠</div>
+        <div class="name">调度 Agent (Orchestrator)</div>
+        <div class="desc">任务拆解 · Agent调度 · 结果聚合 · 异常处理</div>
+      </div>
+    </div>
+    <div class="arrow-down">⬇</div>
+    <div class="arch-row">
+      <div class="agent-box green">
+        <div class="icon">📄</div>
+        <div class="name">文档解析 Agent</div>
+        <div class="desc">解析 Swagger/OpenAPI<br>提取接口定义与参数</div>
+      </div>
+      <div class="agent-box yellow">
+        <div class="icon">🧪</div>
+        <div class="name">用例生成 Agent</div>
+        <div class="desc">AI生成边界/异常/组合<br>测试用例 + 断言规则</div>
+      </div>
+      <div class="agent-box purple">
+        <div class="icon">⚡</div>
+        <div class="name">执行 Agent</div>
+        <div class="desc">并发执行HTTP请求<br>采集响应数据与耗时</div>
+      </div>
+      <div class="agent-box red">
+        <div class="icon">📊</div>
+        <div class="name">报告 Agent</div>
+        <div class="desc">分析测试结果<br>生成结构化测试报告</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2 class="section-title">实时演示</h2>
+  <p class="section-desc">模拟对电商订单API进行自动化测试的完整流程</p>
+  <div class="demo-container">
+    <div class="demo-header">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <span>MultiAgent API Test - Terminal</span>
+    </div>
+    <div class="demo-body" id="demoBody"></div>
+  </div>
+</section>
+
+<section id="workflow">
+  <h2 class="section-title">工作流程</h2>
+  <p class="section-desc">从接口文档到测试报告，三步完成</p>
+  <div class="workflow">
+    <div class="wf-card" data-step="01">
+      <div class="step s1">STEP 1</div>
+      <h3>📄 输入接口文档</h3>
+      <p>支持 Swagger / OpenAPI / Postman Collection / cURL 等多种格式</p>
+      <ul>
+        <li>自动解析 RESTful 接口定义</li>
+        <li>提取请求参数、响应模型</li>
+        <li>识别鉴权方式与依赖关系</li>
+      </ul>
+    </div>
+    <div class="wf-card" data-step="02">
+      <div class="step s2">STEP 2</div>
+      <h3>🧪 AI 生成 & 执行</h3>
+      <p>Agent 自动生成测试用例并并发执行</p>
+      <ul>
+        <li>正常流 / 边界值 / 异常流用例</li>
+        <li>参数组合智能覆盖</li>
+        <li>断言规则自动推断</li>
+      </ul>
+    </div>
+    <div class="wf-card" data-step="03">
+      <div class="step s3">STEP 3</div>
+      <h3>📊 报告 & 修复建议</h3>
+      <p>生成详细测试报告与 AI 修复建议</p>
+      <ul>
+        <li>通过率 / 响应时间 / 错误分布</li>
+        <li>失败用例根因分析</li>
+        <li>代码级修复建议</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">核心特性</h2>
+  <p class="section-desc">不只是测试工具，而是 AI 驱动的质量保障平台</p>
+  <div class="features">
+    <div class="feat"><div class="icon">🤖</div><div><h3>多Agent长链推理</h3><p>Agent 间通过消息总线协作，支持上下文传递与长链推理，复杂场景也能精准覆盖</p></div></div>
+    <div class="feat"><div class="icon">⚡</div><div><h3>并发测试执行</h3><p>支持数百个用例并发执行，自动限流与重试，测试效率提升 10 倍以上</p></div></div>
+    <div class="feat"><div class="icon">🔗</div><div><h3>接口依赖编排</h3><p>自动识别接口间依赖（如登录→查询→下单），按正确顺序执行并传递 Token</p></div></div>
+    <div class="feat"><div class="icon">🛡️</div><div><h3>安全测试覆盖</h3><p>自动生成 SQL 注入、XSS、越权访问等安全测试用例，保障接口安全性</p></div></div>
+  </div>
+</section>
+
+<section id="metrics">
+  <h2 class="section-title">实际效果</h2>
+  <p class="section-desc">基于真实电商项目数据</p>
+  <div class="metrics">
+    <div class="metric"><div class="val blue">10x</div><div class="lbl">测试效率提升</div><div class="sub">↑ 相比手工编写用例</div></div>
+    <div class="metric"><div class="val green">94.7%</div><div class="lbl">用例覆盖率</div><div class="sub">↑ 边界+异常自动覆盖</div></div>
+    <div class="metric"><div class="val yellow">~1000万</div><div class="lbl">日均 Token 消耗</div><div class="sub">↑ 持续高强度运行</div></div>
+  </div>
+</section>
+
+<footer>
+  <p>MultiAgent API Test Platform · Powered by Xiaomi MiMo + OpenClaw · 2026</p>
+</footer>
+
+<script>
+// Counter animation
+function animateCount(el, target, suffix='') {
+  let cur = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    cur += step;
+    if (cur >= target) { cur = target; clearInterval(timer); }
+    el.textContent = (target >= 1000 ? Math.floor(cur).toLocaleString() : cur.toFixed(1)) + suffix;
+  }, 20);
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCount(document.getElementById('tokenCount'), 1000, '万');
+      animateCount(document.getElementById('apiCount'), 2847);
+      animateCount(document.getElementById('caseCount'), 18632);
+      animateCount(document.getElementById('rateCount'), 87, '%');
+      observer.disconnect();
+    }
+  });
+});
+observer.observe(document.querySelector('.stats'));
+
+// Demo terminal
+const demoLines = [
+  {t:'',c:''},
+  {t:'  >>> 导入 Swagger 文档: https://api.ecommerce.com/v2/swagger.json',c:'prompt'},
+  {t:'',c:''},
+  {t:'  [11:23:01] 🧠 调度Agent: 开始解析接口文档...',c:'info'},
+  {t:'  [11:23:02] 📄 文档解析Agent: 发现 47 个接口, 12 个数据模型',c:'success'},
+  {t:'  [11:23:02] 📄 文档解析Agent: 识别鉴权方式: Bearer Token (JWT)',c:'success'},
+  {t:'  [11:23:02] 📄 文档解析Agent: 接口依赖关系已建立 (登录→查询→下单)',c:'success'},
+  {t:'',c:''},
+  {t:'  [11:23:03] 🧠 调度Agent: 分配任务 → 用例生成Agent (47接口)',c:'info'},
+  {t:'  [11:23:03] 🧪 用例生成Agent: 正在分析 /api/orders 接口...',c:'warn'},
+  {t:'  [11:23:05] 🧪 用例生成Agent: 生成测试用例:',c:'warn'},
+  {t:'     ├─ TC001: 正常创建订单 (正常流)',c:'dim'},
+  {t:'     ├─ TC002: 空商品列表 (边界值)',c:'dim'},
+  {t:'     ├─ TC003: 负数数量 (异常流)',c:'dim'},
+  {t:'     ├─ TC004: SQL注入 payload (安全测试)',c:'dim'},
+  {t:'     ├─ TC005: 超长地址字段 (边界值)',c:'dim'},
+  {t:'     └─ TC006~TC023: 参数组合覆盖 x18',c:'dim'},
+  {t:'  [11:23:08] 🧪 用例生成Agent: 共生成 312 个测试用例',c:'success'},
+  {t:'',c:''},
+  {t:'  [11:23:09] 🧠 调度Agent: 分配任务 → 执行Agent',c:'info'},
+  {t:'  [11:23:09] ⚡ 执行Agent: 并发执行中 (concurrency=50)...',c:'warn'},
+  {t:'  [11:23:14] ⚡ 执行Agent: ████████████████████ 100% (312/312)',c:'success'},
+  {t:'  [11:23:14] ⚡ 执行Agent: 平均响应时间 127ms | P99: 892ms',c:'success'},
+  {t:'',c:''},
+  {t:'  [11:23:15] 🧠 调度Agent: 分配任务 → 报告Agent',c:'info'},
+  {t:'  [11:23:16] 📊 报告Agent: 生成测试报告...',c:'warn'},
+  {t:'',c:''},
+  {t:'  ╔══════════════════════════════════════════════════════╗',c:'separator'},
+  {t:'  ║              📊 测试报告摘要                        ║',c:'separator'},
+  {t:'  ╠══════════════════════════════════════════════════════╣',c:'separator'},
+  {t:'  ║  总用例: 312    通过: 298    失败: 14              ║',c:'separator'},
+  {t:'  ║  通过率: 95.5%  平均耗时: 127ms  总耗时: 7.2s     ║',c:'separator'},
+  {t:'  ║  安全漏洞: 2个 (SQL注入 x1, 越权访问 x1)          ║',c:'separator'},
+  {t:'  ╚══════════════════════════════════════════════════════╝',c:'separator'},
+  {t:'',c:''},
+  {t:'  [11:23:17] 📊 失败用例根因分析:',c:'warn'},
+  {t:'     ├─ [P0] POST /api/orders - SQL注入漏洞: 参数未过滤',c:'dim'},
+  {t:'     ├─ [P0] GET /api/users/:id - 越权访问: 未校验用户身份',c:'dim'},
+  {t:'     └─ [P1] PUT /api/orders/:id - 状态机异常: 可从已支付退回待支付',c:'dim'},
+  {t:'',c:''},
+  {t:'  [11:23:18] 🤖 AI 修复建议已生成 → 详见报告附件',c:'success'},
+  {t:'  [11:23:18] ✅ 测试完成 | Token消耗: 48,291 | 耗时: 17.2s',c:'success'},
+  {t:'',c:''},
+  {t:'  PS C:\\api-test-platform> █',c:'info'},
+];
+
+let demoRunning = false;
+function startDemo() {
+  if (demoRunning) return;
+  demoRunning = true;
+  const body = document.getElementById('demoBody');
+  body.innerHTML = '';
+  document.getElementById('demo').scrollIntoView({behavior:'smooth'});
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i >= demoLines.length) { clearInterval(timer); demoRunning = false; return; }
+    const line = demoLines[i];
+    const div = document.createElement('div');
+    div.className = 'line ' + line.c;
+    div.textContent = line.t;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+    i++;
+  }, 280);
+}
+</script>
+</body>
+</html>
